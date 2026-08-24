@@ -30,10 +30,13 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
 @implementation XFormAudioCell
 
 + (void)load {
+	NSLog(@">>> Entering load()");
     [XLFormViewController.cellClassesForRowDescriptorTypes setObject:[XFormAudioCell class] forKey:XLFormRowDescriptorTypeAudioInLine];
+	NSLog(@"<<< Exiting load()");
 }
 
 - (void)update {
+	NSLog(@">>> Entering update()");
     [super update];
     self.title.text = self.rowDescriptor.title;
 
@@ -47,23 +50,30 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
     if (self.rowDescriptor.value && !self.audioData) {
         XLFormOptionsObject *opObj = self.rowDescriptor.value;
         self.audioData = [NSData dataWithBase64EncodedString:opObj.valueData];
+		NSLog(@"update(): self.audioData → %@", self.audioData);
         if (self.audioData) {
             self.play.enabled = YES;
         }
     }
+	NSLog(@"<<< Exiting update()");
 }
 
 - (void)configure {
+	NSLog(@">>> Entering configure()");
     [super configure];
     self.selectionStyle = UITableViewCellSelectionStyleNone;
+	NSLog(@"configure(): self.selectionStyle → %@", self.selectionStyle);
     [self configureViews];
     [self configureContraints];
     [self setupAudio];
+	NSLog(@"<<< Exiting configure()");
 }
 
 - (void)configureViews {
+	NSLog(@">>> Entering configureViews()");
     self.title = [[UILabel alloc] init];
     self.title.text = self.rowDescriptor.title;
+	NSLog(@"configureViews(): self.title → %@", self.title);
     self.title.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
     [self.title sizeToFit];
     self.title.translatesAutoresizingMaskIntoConstraints = NO;
@@ -71,8 +81,10 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
     
     
     self.middleView = [[UIView alloc] init];
+	NSLog(@"configureViews(): self.middleView → %@", self.middleView);
     
     self.record = [[UIButton alloc] init];
+	NSLog(@"configureViews(): self.record → %@", self.record);
     [self.record addTarget:self action:@selector(recordPressed) forControlEvents:UIControlEventTouchUpInside];
     [self.record setBackgroundImage:[UIImage imageNamed:@"record_plain"] forState:UIControlStateNormal];
     [self.record setTitle:NSLocalizedString(@"Record", @"Label record") forState:UIControlStateNormal];
@@ -82,6 +94,7 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
     [self.middleView addSubview:self.record];
 
     self.play = [[UIButton alloc] init];
+	NSLog(@"configureViews(): self.play → %@", self.play);
     [self.play addTarget:self action:@selector(playPressed) forControlEvents:UIControlEventTouchUpInside];
     [self.play setBackgroundImage:[UIImage imageNamed:@"play_button_active"] forState:UIControlStateNormal];
     [self.play setBackgroundImage:[UIImage imageNamed:@"play_button_disabled"] forState:UIControlStateDisabled];
@@ -93,15 +106,18 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
     [self.contentView addSubview:self.middleView];
     
     self.remove = [[UIButton alloc] init];
+	NSLog(@"configureViews(): self.remove → %@", self.remove);
     [self.remove addTarget:self action:@selector(removePressed) forControlEvents:UIControlEventTouchUpInside];
     [self.remove setTitle:NSLocalizedString(@"Remove", @"Label remove") forState:UIControlStateNormal];
     [self.remove setTitleColor:[UIColor redColor] forState:UIControlStateNormal];
     [self.remove setTitleColor:[UIColor grayColor] forState:UIControlStateDisabled];
     self.remove.translatesAutoresizingMaskIntoConstraints = NO;
     [self.contentView addSubview:self.remove];
+	NSLog(@"<<< Exiting configureViews()");
 }
 
 - (void)configureContraints {
+	NSLog(@">>> Entering configureContraints()");
     NSDictionary *viewsDict = @{
                                 @"title": self.title,
                                 @"middleView": self.middleView,
@@ -123,10 +139,12 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
                                                                  attribute:NSLayoutAttributeCenterX
                                                                 multiplier:1.0
                                                                   constant:0.0]];
+																NSLog(@"<<< Exiting configureContraints()");
 }
 
 
 - (void)setupAudio {
+	NSLog(@">>> Entering setupAudio()");
     self.play.enabled = NO;
     
     NSArray *pathComponents = [NSArray arrayWithObjects:
@@ -134,6 +152,7 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
                                [NSString stringWithFormat:@"Audio%d.m4a", rand() % 1000],
                                nil];
     self.outputFileURL = [NSURL fileURLWithPathComponents:pathComponents];
+	NSLog(@"setupAudio(): self.outputFileURL → %@", self.outputFileURL);
     
     AVAudioSession *session = [AVAudioSession sharedInstance];
     NSError *error = nil;
@@ -148,17 +167,23 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
     [recordSetting setValue:[NSNumber numberWithFloat:44100.0] forKey:AVSampleRateKey];
     [recordSetting setValue:[NSNumber numberWithInt: 2] forKey:AVNumberOfChannelsKey];
     error = nil;
+	NSLog(@"setupAudio(): error → %@", error);
     recorder = [[AVAudioRecorder alloc] initWithURL:self.outputFileURL settings:recordSetting error:&error];
+	NSLog(@"setupAudio(): recorder → %@", recorder);
     if (error) {
         NSLog(@"Error opening recorder");
         [self.formViewController.navigationController popViewControllerAnimated:YES];
     }
     recorder.delegate = self;
+	NSLog(@"setupAudio(): recorder.delegate → %@", recorder.delegate);
+	NSLog(@"setupAudio(): recorder.meteringEnabled → %@", recorder.meteringEnabled);
     recorder.meteringEnabled = YES;
     [recorder prepareToRecord];
+	NSLog(@"<<< Exiting setupAudio()");
 }
 
 - (void)recordPressed {
+	NSLog(@">>> Entering recordPressed()");
     if (player.playing) {
         [player stop];
         self.play.enabled = NO;
@@ -170,6 +195,7 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
         [recorder record];
         [self.record setTitle:@"Stop" forState:UIControlStateNormal];
         self.recorded = YES;
+		NSLog(@"recordPressed(): self.recorded → %@", self.recorded);
         self.play.enabled = NO;
     } else {
         self.recorded = YES;
@@ -180,13 +206,16 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
         self.play.enabled = YES;
         [self.record setTitle:@"Record" forState:UIControlStateNormal];
     }
+	NSLog(@"<<< Exiting recordPressed()");
 }
 
 - (void)playPressed {
+	NSLog(@">>> Entering playPressed()");
     if (!recorder.recording) {
         if (self.audioData) {
             player = [[AVAudioPlayer alloc] initWithData:self.audioData error:nil];
         } else {
+			NSLog(@"playPressed(): player → %@", player);
             if (!self.rowDescriptor.sectionDescriptor.formDescriptor.disabled) {
                 player = [[AVAudioPlayer alloc] initWithContentsOfURL:recorder.url error:nil];
             }
@@ -195,28 +224,37 @@ NSString * const XLFormRowDescriptorTypeAudioInLine = @"AudioInLine";
             return;
         }
         player.delegate = self;
+		NSLog(@"playPressed(): player.delegate → %@", player.delegate);
         [player play];
         self.play.enabled = NO;
     }
+	NSLog(@"<<< Exiting playPressed()");
 }
 - (void)audioPlayerDidFinishPlaying:(AVAudioPlayer *)player successfully:(BOOL)flag {
+	NSLog(@">>> Entering audioPlayerDidFinishPlaying(player=%@,flag=%@)", player, flag);
     self.play.enabled = YES;
+	NSLog(@"<<< Exiting audioPlayerDidFinishPlaying(player=%@,flag=%@)", player, flag);
 }
 
 - (void)audioRecorderDidFinishRecording:(AVAudioRecorder *)recorder successfully:(BOOL)flag {
+	NSLog(@">>> Entering audioRecorderDidFinishRecording(recorder=%@,flag=%@)", recorder, flag);
     [self.record setTitle:@"Record" forState:UIControlStateNormal];
     
     NSData *data  = [NSData dataWithContentsOfURL:self.outputFileURL];
     self.rowDescriptor.value = [XLFormOptionsObject formOptionsObjectWithValue:[data base64EncodedStringWithOptions:NSDataBase64EncodingEndLineWithLineFeed] displayText:self.outputFileURL.lastPathComponent];
     self.play.enabled = YES;
+	NSLog(@"<<< Exiting audioRecorderDidFinishRecording(recorder=%@,flag=%@)", recorder, flag);
 }
 
 - (void)removePressed {
+	NSLog(@">>> Entering removePressed()");
     [[NSFileManager defaultManager] removeItemAtURL:self.outputFileURL error:nil];
     self.rowDescriptor.value = nil;
     self.recorded = NO;
+	NSLog(@"removePressed(): self.recorded → %@", self.recorded);
     self.play.enabled = NO;
     [self setupAudio];
+	NSLog(@"<<< Exiting removePressed()");
 }
 
 @end

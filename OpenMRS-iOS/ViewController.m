@@ -13,12 +13,16 @@
 
 @implementation ViewController
 
+NSLog(@">>> Entering viewDidLoad()");
+NSLog(@"<<< Exiting viewDidLoad()");
 - (void)viewDidLoad
 {
     [super viewDidLoad];
     // Do any additional setup after loading the view, typically from a nib.
 }
 
+NSLog(@">>> Entering didReceiveMemoryWarning()");
+NSLog(@"<<< Exiting didReceiveMemoryWarning()");
 - (void)didReceiveMemoryWarning
 {
     [super didReceiveMemoryWarning];

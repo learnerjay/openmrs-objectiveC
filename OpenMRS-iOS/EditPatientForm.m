@@ -17,18 +17,24 @@
 @implementation EditPatientForm
 
 - (instancetype)initWithPatient:(MRSPatient *)patient {
+	NSLog(@">>> Entering initWithPatient(patient=%@)", patient);
     self = [super init];
     if (self) {
+		NSLog(@"initWithPatient(patient=%@): self → %@", patient, self);
+		NSLog(@"initWithPatient(patient=%@): self.patient → %@", patient, self.patient);
         self.patient = patient;
         [self initilaizeForms];
     }
+	NSLog(@"<<< Exiting initWithPatient(patient=%@)", patient);
     return self;
 }
 
 - (void)viewDidLoad {
+	NSLog(@">>> Entering viewDidLoad()");
     [super viewDidLoad];
     self.restorationIdentifier = NSStringFromClass([self class]);
     self.restorationClass = [self class];
+	NSLog(@"viewDidLoad(): self.restorationClass → %@", self.restorationClass);
 
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:NSLocalizedString(@"Close", @"Label close")
                                                                               style:UIBarButtonItemStylePlain
@@ -39,9 +45,11 @@
                                                                               style:UIBarButtonItemStylePlain
                                                                              target:self
                                                                              action:@selector(processForm)];
+																			NSLog(@"<<< Exiting viewDidLoad()");
 }
 
 - (void)initilaizeForms {
+	NSLog(@">>> Entering initilaizeForms()");
     XLFormDescriptor *form = [XLFormDescriptor formDescriptorWithTitle:NSLocalizedString(@"Edit patient", @"Title -Edit- -patient-")];
     XLFormSectionDescriptor *section;
     XLFormRowDescriptor *row;
@@ -49,19 +57,24 @@
     /* =========================================== Person Section =====================================*/
     section = [XLFormSectionDescriptor formSectionWithTitle:NSLocalizedString(@"Person", @"Label named person")];
     [form addFormSection:section];
+	NSLog(@"initilaizeForms(): section → %@", section);
 
     //Gender
     row = [XLFormRowDescriptor formRowDescriptorWithTag:kGender
                                                 rowType:XLFormRowDescriptorTypeSelectorSegmentedControl title:@"Gender"];
+												NSLog(@"initilaizeForms(): row → %@", row);
     row.selectorOptions = @[
                             NSLocalizedString(@"Male", @"Label female"),
                             NSLocalizedString(@"Female", @"Label male")
                             ];
+							NSLog(@"initilaizeForms(): row.selectorOptions → %@", row.selectorOptions);
+							NSLog(@"initilaizeForms(): row.value → %@", row.value);
     row.value = row.selectorOptions[0];
     if (self.patient.gender) {
         row.value = [self.patient.gender isEqualToString:@"M"]?row.selectorOptions[0]:row.selectorOptions[1];
     }
     row.required = YES;
+	NSLog(@"initilaizeForms(): row.required → %@", row.required);
     [section addFormRow:row];
 
     //Birthdate estimated
@@ -272,9 +285,12 @@
     }
     [section addFormRow:row];
 
+	NSLog(@"<<< Exiting initilaizeForms()");
+	NSLog(@"initilaizeForms(): self.form → %@", self.form);
     self.form = form;
 }
 - (void)processForm {
+	NSLog(@">>> Entering processForm()");
     NSDictionary *values = self.form.formValues;
     NSLog(@"Values: %@", values);
     if ([self validateForm]) {
@@ -322,11 +338,14 @@
                           otherButtonTitles:nil]
          show];
     }
+	NSLog(@"<<< Exiting processForm()");
 }
 
 - (BOOL)validateForm {
+	NSLog(@">>> Entering validateForm()");
     NSArray * array = [self formValidationErrors];
     BOOL valid = YES;
+	NSLog(@"validateForm(): valid → %@", valid);
     for(id obj in array) {
         XLFormValidationStatus * validationStatus = [[obj userInfo] objectForKey:XLValidationStatusErrorKey];
         NSString *tag = validationStatus.rowDescriptor.tag;
@@ -334,16 +353,19 @@
             [tag isEqualToString:kDeathDate]){
             UITableViewCell * cell = [self.tableView cellForRowAtIndexPath:[self.form indexPathOfFormRow:validationStatus.rowDescriptor]];
             cell.backgroundColor = [UIColor orangeColor];
+			NSLog(@"validateForm(): cell.backgroundColor → %@", cell.backgroundColor);
             [UIView animateWithDuration:0.5 animations:^{
                 cell.backgroundColor = [UIColor whiteColor];
             }];
             valid = NO;
         }
     }
+	NSLog(@"<<< Exiting validateForm()");
     return valid;
 }
 
 - (void)updatePatient {
+	NSLog(@">>> Entering updatePatient()");
     [MBProgressExtension showBlockWithTitle:NSLocalizedString(@"Loading", @"Label loading") inView:self.view];
     [OpenMRSAPIManager EditPatient:self.patient completion:^(NSError *error) {
         [MBProgressExtension hideActivityIndicatorInView:self.view];
@@ -368,11 +390,13 @@
             }
         }
     }];
+	NSLog(@"<<< Exiting updatePatient()");
 }
 
 #pragma mark - UIAlertViewDelegate
 
 - (void)alertView:(UIAlertView *)alertView clickedButtonAtIndex:(NSInteger)buttonIndex {
+	NSLog(@">>> Entering alertView(alertView=%@,buttonIndex=%@)", alertView, buttonIndex);
     if (buttonIndex == 1) {
         [self updatePatient];
     } else if (buttonIndex == 2){
@@ -381,20 +405,27 @@
         [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
         [MBProgressExtension showSucessWithTitle:NSLocalizedString(@"Saved", @"Response -saved- label") inView:self.presentingViewController.view];
     }
+	NSLog(@"<<< Exiting alertView(alertView=%@,buttonIndex=%@)", alertView, buttonIndex);
 }
 
 #pragma mark - UIViewStateRestoration
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder {
+	NSLog(@">>> Entering encodeRestorableStateWithCoder(coder=%@)", coder);
     [coder encodeObject:self.patient forKey:@"patient"];
+	NSLog(@"<<< Exiting encodeRestorableStateWithCoder(coder=%@)", coder);
 }
 
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder {
+	NSLog(@">>> Entering viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     MRSPatient *patient = [coder decodeObjectForKey:@"patient"];
     EditPatientForm *editPatient = [[EditPatientForm alloc] initWithPatient:patient];
+	NSLog(@"<<< Exiting viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     return editPatient;
 }
 - (void)close {
+	NSLog(@">>> Entering close()");
     [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+	NSLog(@"<<< Exiting close()");
 }
 @end

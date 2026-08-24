@@ -10,7 +10,9 @@
 
 int main(int argc, char * argv[])
 {
+	NSLog(@">>> Entering main(argc=%@,argv=%@)", argc, argv);
     @autoreleasepool {
+		NSLog(@"<<< Exiting main(argc=%@,argv=%@)", argc, argv);
         return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class]));
     }
 }
