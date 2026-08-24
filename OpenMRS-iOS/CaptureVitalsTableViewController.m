@@ -19,6 +19,11 @@
 
 @implementation CaptureVitalsTableViewController
 
+NSLog(@">>> Entering viewDidLoad()");
+NSLog(@"viewDidLoad(): self.restorationClass → %@", self.restorationClass);
+NSLog(@"viewDidLoad(): self.fields → %@", self.fields);
+NSLog(@"viewDidLoad(): self.textFieldValues → %@", self.textFieldValues);
+NSLog(@"<<< Exiting viewDidLoad()");
 - (void)viewDidLoad
 {
     [super viewDidLoad];
@@ -49,19 +54,29 @@
 }
 
 - (void)viewDidAppear:(BOOL)animated {
+	NSLog(@">>> Entering viewDidAppear(animated=%@)", animated);
     [super viewWillAppear:animated];
 
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting viewDidAppear(animated=%@)", animated);
 }
 
 - (void)updateFontSize {
+	NSLog(@">>> Entering updateFontSize()");
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting updateFontSize()");
 }
 
+NSLog(@">>> Entering cancel()");
+NSLog(@"<<< Exiting cancel()");
 - (void)cancel
 {
     [self dismissViewControllerAnimated:YES completion:nil];
 }
+NSLog(@">>> Entering done()");
+NSLog(@"done(): vital.conceptUUID → %@", vital.conceptUUID);
+NSLog(@"done(): vital.value → %@", vital.value);
+NSLog(@"<<< Exiting done()");
 - (void)done
 {
     NSMutableArray *vitals = [[NSMutableArray alloc] init];
@@ -91,6 +106,8 @@
     }];
 }
 
+NSLog(@">>> Entering didReceiveMemoryWarning()");
+NSLog(@"<<< Exiting didReceiveMemoryWarning()");
 - (void)didReceiveMemoryWarning
 {
     [super didReceiveMemoryWarning];
@@ -99,8 +116,10 @@
 
 #pragma mark - Table view data source
 
+NSLog(@">>> Entering numberOfSectionsInTableView(tableView=%@)", tableView);
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
+NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
     return 3;
 }
 
@@ -112,8 +131,21 @@
     return self.fields.count;
 }
 
+NSLog(@">>> Entering tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
+NSLog(@"tableView(tableView=%@,indexPath=%@): cell.selectionStyle → %@", tableView, indexPath, cell.selectionStyle);
+NSLog(@"tableView(tableView=%@,indexPath=%@): cell.accessoryType → %@", tableView, indexPath, cell.accessoryType);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.backgroundColor → %@", tableView, indexPath, textField.backgroundColor);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.textColor → %@", tableView, indexPath, textField.textColor);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.textAlignment → %@", tableView, indexPath, textField.textAlignment);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.autoresizingMask → %@", tableView, indexPath, textField.autoresizingMask);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.returnKeyType → %@", tableView, indexPath, textField.returnKeyType);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.font → %@", tableView, indexPath, textField.font);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.keyboardType → %@", tableView, indexPath, textField.keyboardType);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.text → %@", tableView, indexPath, textField.text);
+NSLog(@"tableView(tableView=%@,indexPath=%@): textField.tag → %@", tableView, indexPath, textField.tag);
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
+	NSLog(@">>> Entering tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
     if (indexPath.section == 0) {
         UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:@"patientCell"];
 
@@ -158,6 +190,7 @@
     textField.text = self.textFieldValues[field[@"uuid"]];
     textField.tag = indexPath.row;
     [cell addSubview:textField];
+	NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
     return cell;
 }
@@ -172,8 +205,11 @@
         [(UITextField *)([self.tableView cellForRowAtIndexPath:indexPath].subviews[1]) becomeFirstResponder];
     }
 }
+NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
+NSLog(@"<<< Exiting tableView(tableView=%@,section=%@)", tableView, section);
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
 {
+	NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
     switch (section) {
     case 0:
         return @"Patient";
@@ -188,12 +224,18 @@
         return nil;
         break;
     }
+	NSLog(@"<<< Exiting tableView(tableView=%@,section=%@)", tableView, section);
 }
+NSLog(@">>> Entering textFieldDidUpdate(sender=%@)", sender);
+NSLog(@"<<< Exiting textFieldDidUpdate(sender=%@)", sender);
 - (void)textFieldDidUpdate:(UITextField *)sender
 {
     NSDictionary *field = self.fields[sender.tag];
     [self.textFieldValues setObject:sender.text forKey:field[@"uuid"]];
 }
+NSLog(@">>> Entering didChooseLocation(location=%@)", location);
+NSLog(@"didChooseLocation(location=%@): self.currentLocation → %@", location, self.currentLocation);
+NSLog(@"<<< Exiting didChooseLocation(location=%@)", location);
 - (void)didChooseLocation:(MRSLocation *)location
 {
     self.currentLocation = location;
@@ -205,22 +247,31 @@
 #pragma mark - UIViewControllerRestoration
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder {
+	NSLog(@">>> Entering encodeRestorableStateWithCoder(coder=%@)", coder);
     NSLog(@"Values at save: %@", self.textFieldValues);
     [coder encodeObject:self.patient forKey:@"patient"];
     [coder encodeObject:self.fields forKey:@"fields"];
     [coder encodeObject:self.textFieldValues forKey:@"values"];
     [coder encodeObject:self.currentLocation forKey:@"location"];
     [coder encodeObject:self.delegate forKey:@"delegate"];
+	NSLog(@"<<< Exiting encodeRestorableStateWithCoder(coder=%@)", coder);
 }
 
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder {
+	NSLog(@">>> Entering viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     CaptureVitalsTableViewController *captureVC = [[CaptureVitalsTableViewController alloc] initWithStyle:UITableViewStyleGrouped];
     captureVC.delegate = [coder decodeObjectForKey:@"delegate"];
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): captureVC.delegate → %@", identifierComponents, coder, captureVC.delegate);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): captureVC.patient → %@", identifierComponents, coder, captureVC.patient);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): captureVC.fields → %@", identifierComponents, coder, captureVC.fields);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): captureVC.textFieldValues → %@", identifierComponents, coder, captureVC.textFieldValues);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): captureVC.currentLocation → %@", identifierComponents, coder, captureVC.currentLocation);
     captureVC.patient = [coder decodeObjectForKey:@"patient"];
     captureVC.fields = [coder decodeObjectForKey:@"fields"];
     captureVC.textFieldValues = [coder decodeObjectForKey:@"values"];
     captureVC.currentLocation = [coder decodeObjectForKey:@"location"];
     NSLog(@"Values at restore: %@", captureVC.textFieldValues);
+	NSLog(@"<<< Exiting viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     return captureVC;
 }
 

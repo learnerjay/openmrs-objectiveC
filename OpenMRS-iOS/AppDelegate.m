@@ -29,6 +29,9 @@
 @implementation AppDelegate
 
 
+NSLog(@">>> Entering application(application=%@,launchOptions=%@)", application, launchOptions);
+NSLog(@"application(application=%@,launchOptions=%@): self.window → %@", application, launchOptions, self.window);
+NSLog(@"<<< Exiting application(application=%@,launchOptions=%@)", application, launchOptions);
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
 // SignInViewController *vc = [[SignInViewController alloc] init];
@@ -55,6 +58,8 @@
     return YES;
 }
 
+NSLog(@">>> Entering applicationWillResignActive(application=%@)", application);
+NSLog(@"<<< Exiting applicationWillResignActive(application=%@)", application);
 - (void)applicationWillResignActive:(UIApplication *)application
 {
     // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
@@ -62,6 +67,7 @@
 }
 
 - (BOOL)application:(UIApplication *)application willFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+	NSLog(@">>> Entering application(application=%@,launchOptions=%@)", application, launchOptions);
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
 
     self.window.tintColor = [UIColor colorWithRed:39/255.0
@@ -99,6 +105,7 @@
 
     NSString *filledFormsPath = [resourcePath  stringByAppendingPathComponent:@"filled_forms"];
     error = nil;
+	NSLog(@"application(application=%@,launchOptions=%@): error → %@", application, launchOptions, error);
     if (![[NSFileManager defaultManager] createDirectoryAtPath:filledFormsPath
                                    withIntermediateDirectories:NO
                                                     attributes:nil
@@ -150,17 +157,29 @@
     if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
         return NO;
     }
+	NSLog(@">>> Entering application(application=%@,coder=%@)", application, coder);
     return YES;
 }
 
 - (BOOL)application:(UIApplication *)application shouldRestoreApplicationState:(NSCoder *)coder {
     if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+		NSLog(@"<<< Exiting application(application=%@,launchOptions=%@)", application, launchOptions);
         return NO;
     }
+	NSLog(@">>> Entering application(application=%@,identifierComponents=%@,coder=%@)", application, identifierComponents, coder);
+	NSLog(@"<<< Exiting application(application=%@,coder=%@)", application, coder);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): self.tabbar → %@", application, identifierComponents, coder, self.tabbar);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): self.nav1 → %@", application, identifierComponents, coder, self.nav1);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): self.nav2 → %@", application, identifierComponents, coder, self.nav2);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): self.nav3 → %@", application, identifierComponents, coder, self.nav3);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): self.nav4 → %@", application, identifierComponents, coder, self.nav4);
+	NSLog(@"application(application=%@,identifierComponents=%@,coder=%@): nc.restorationIdentifier → %@", application, identifierComponents, coder, nc.restorationIdentifier);
+	NSLog(@"<<< Exiting application(application=%@,identifierComponents=%@,coder=%@)", application, identifierComponents, coder);
     return YES;
 }
 - (UIViewController *)application:(UIApplication *)application viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder {
     if ([[identifierComponents lastObject] isEqualToString:@"UITabBarController"]) {
+		NSLog(@"<<< Exiting application(application=%@,coder=%@)", application, coder);
         self.tabbar = [[UITabBarController alloc] init];
         self.tabbar.restorationIdentifier = [identifierComponents lastObject];
         return self.tabbar;
@@ -194,6 +213,8 @@
     return nc;
 }
 
+NSLog(@">>> Entering saveContext()");
+NSLog(@"<<< Exiting saveContext()");
 - (void)saveContext
 {
     NSError *error = nil;
@@ -210,6 +231,8 @@
         }
     }
 }
+NSLog(@">>> Entering managedObjectContext()");
+NSLog(@"<<< Exiting managedObjectContext()");
 - (NSManagedObjectContext *)managedObjectContext
 {
     if (_managedObjectContext != nil) {
@@ -218,10 +241,13 @@
     NSPersistentStoreCoordinator *coordinator = [self persistentStoreCoordinator];
     if (coordinator != nil) {
         _managedObjectContext = [[NSManagedObjectContext alloc] init];
+		NSLog(@"managedObjectContext(): _managedObjectContext → %@", _managedObjectContext);
         [_managedObjectContext setPersistentStoreCoordinator:coordinator];
     }
     return _managedObjectContext;
 }
+NSLog(@">>> Entering managedObjectModel()");
+NSLog(@"<<< Exiting managedObjectModel()");
 - (NSManagedObjectModel *)managedObjectModel
 {
     if (_managedObjectModel != nil) {
@@ -229,8 +255,11 @@
     }
     NSURL *modelURL = [[NSBundle mainBundle] URLForResource:@"openmrs-offline" withExtension:@"momd"];
     _managedObjectModel = [[NSManagedObjectModel alloc] initWithContentsOfURL:modelURL];
+	NSLog(@"managedObjectModel(): _managedObjectModel → %@", _managedObjectModel);
     return _managedObjectModel;
 }
+NSLog(@">>> Entering persistentStoreCoordinator()");
+NSLog(@"<<< Exiting persistentStoreCoordinator()");
 - (NSPersistentStoreCoordinator *)persistentStoreCoordinator
 {
     /*if (_persistentStoreCoordinator != nil) {
@@ -254,6 +283,7 @@
     }*/
     return _persistentStoreCoordinator;
 }
+NSLog(@">>> Entering applicationDocumentsDirectory()");
 - (NSURL *)applicationDocumentsDirectory
 {
     return [[[NSFileManager defaultManager] URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask] lastObject];
