@@ -32,6 +32,12 @@
 
 @implementation PatientSearchViewController
 
+NSLog(@">>> Entering viewDidLoad()");
+NSLog(@"viewDidLoad(): self.restorationClass → %@", self.restorationClass);
+NSLog(@"viewDidLoad(): self.isOnline → %@", self.isOnline);
+NSLog(@"viewDidLoad(): self.segmentIndex → %@", self.segmentIndex);
+NSLog(@"<<< Exiting viewDidLoad()");
+NSLog(@"viewDidLoad(): self.searchButtonPressed → %@", self.searchButtonPressed);
 - (void)viewDidLoad
 {
     self.restorationIdentifier = NSStringFromClass([self class]);
@@ -98,14 +104,22 @@
 }
 
 - (void)viewDidAppear:(BOOL)animated {
+	NSLog(@">>> Entering viewDidAppear(animated=%@)", animated);
     [super viewWillAppear:animated];
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting viewDidAppear(animated=%@)", animated);
 }
 
 - (void)updateFontSize {
+	NSLog(@">>> Entering updateFontSize()");
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting updateFontSize()");
 }
 
+NSLog(@">>> Entering reloadDataForSearch(search=%@)", search);
+NSLog(@"reloadDataForSearch(search=%@): self.currentSearchResults → %@", search, self.currentSearchResults);
+NSLog(@"reloadDataForSearch(search=%@): self.searchButtonPressed → %@", search, self.searchButtonPressed);
+NSLog(@"<<< Exiting reloadDataForSearch(search=%@)", search);
 - (void)reloadDataForSearch:(NSString *)search
 {
     if (self.searchButtonPressed) {
@@ -136,13 +150,17 @@
     }];
 }
 
+NSLog(@">>> Entering numberOfSectionsInTableView(tableView=%@)", tableView);
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
     return 1;
 }
 
+NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
+NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
+	NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
     return self.currentSearchResults.count;
 }
 
@@ -158,6 +176,8 @@
     return cell;
 }
 
+NSLog(@">>> Entering tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
+NSLog(@"tableView(tableView=%@,indexPath=%@): vc.patient → %@", tableView, indexPath, vc.patient);
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     MRSPatient *patient = self.currentSearchResults[indexPath.row];
@@ -176,45 +196,60 @@
 
         vc.patient =  self.currentSearchResults[indexPath.row];
     }
+	NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
 }
 
 - (UITabBarController *)patientViewForPatient:(MRSPatient *)patient {
+	NSLog(@">>> Entering patientViewForPatient(patient=%@)", patient);
     PatientViewController *vc = [[PatientViewController alloc] initWithStyle:UITableViewStyleGrouped];
     vc.patient = patient;
+	NSLog(@"patientViewForPatient(patient=%@): vc.patient → %@", patient, vc.patient);
     vc.tabBarItem.title = patient.display;
     vc.tabBarItem.image = [UIImage imageNamed:@"user_icon"];
     UINavigationController *navController1 = [[UINavigationController alloc] initWithRootViewController:vc];
     navController1.restorationIdentifier = @"navController1";
+	NSLog(@"patientViewForPatient(patient=%@): navController1.restorationIdentifier → %@", patient, navController1.restorationIdentifier);
 
     PatientVisitListView *visitsList = [[PatientVisitListView alloc] initWithStyle:UITableViewStyleGrouped];
     UINavigationController *navController2 = [[UINavigationController alloc] initWithRootViewController:visitsList];
     navController2.restorationIdentifier = @"navController2";
+	NSLog(@"patientViewForPatient(patient=%@): navController2.restorationIdentifier → %@", patient, navController2.restorationIdentifier);
 
 
     PatientEncounterListView *encounterList = [[PatientEncounterListView alloc] initWithStyle:UITableViewStyleGrouped];
     UINavigationController *navController3 = [[UINavigationController alloc] initWithRootViewController:encounterList];
     navController3.restorationIdentifier = @"navContrller3";
+	NSLog(@"patientViewForPatient(patient=%@): navController3.restorationIdentifier → %@", patient, navController3.restorationIdentifier);
 
     XFormsList *formsList = [[XFormsList alloc] initBlankForms];
     UINavigationController *formListNavigationController = [[UINavigationController alloc] initWithRootViewController:formsList];
     formListNavigationController.restorationIdentifier = @"navController4";
+	NSLog(@"patientViewForPatient(patient=%@): formListNavigationController.restorationIdentifier → %@", patient, formListNavigationController.restorationIdentifier);
 
     UITabBarController *patientView = [[UITabBarController alloc] init];
     NSArray *controllers = [NSArray arrayWithObjects:navController1, navController2, navController3, formListNavigationController, nil];
     patientView.viewControllers = controllers;
+	NSLog(@"patientViewForPatient(patient=%@): patientView.viewControllers → %@", patient, patientView.viewControllers);
     patientView.tabBar.translucent = NO;
     patientView.restorationIdentifier = NSStringFromClass([patientView class]);
     [patientView setSelectedIndex:0];
 
+	NSLog(@"<<< Exiting patientViewForPatient(patient=%@)", patient);
     return patientView;
 }
 
+NSLog(@">>> Entering searchBar(searchBar=%@,searchText=%@)", searchBar, searchText);
+NSLog(@"<<< Exiting searchBar(searchBar=%@,searchText=%@)", searchBar, searchText);
+NSLog(@"searchBar(searchBar=%@,searchText=%@): self.barText → %@", searchBar, searchText, self.barText);
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText
 {
     self.barText = searchBar.text;
     [self reloadDataForSearch:searchText];
 }
 
+NSLog(@">>> Entering searchBarSearchButtonClicked(searchBar=%@)", searchBar);
+NSLog(@"searchBarSearchButtonClicked(searchBar=%@): self.searchButtonPressed → %@", searchBar, self.searchButtonPressed);
+NSLog(@"<<< Exiting searchBarSearchButtonClicked(searchBar=%@)", searchBar);
 - (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar
 {
     self.searchButtonPressed = YES;
@@ -223,6 +258,7 @@
 }
 
 - (void)switchOnline{
+	NSLog(@">>> Entering switchOnline()");
     long index = self.onlineOrOffile.selectedSegmentIndex;
     self.onlineOrOffile.selectedSegmentIndex = index == 0 ? 0 : 1;
     self.segmentIndex = index == 0? @0: @1;
@@ -231,24 +267,34 @@
         [OpenMRSAPIManager cancelPreviousSearchOperations];
     } else {
         self.currentSearchResults = [NSArray array];
+		NSLog(@"switchOnline(): self.currentSearchResults → %@", self.currentSearchResults);
         [self.tableView reloadData];
     }
     [self reloadDataForSearch:self.bar.text];
+	NSLog(@"<<< Exiting switchOnline()");
 }
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder {
+	NSLog(@">>> Entering encodeRestorableStateWithCoder(coder=%@)", coder);
     [coder encodeObject:self.barText forKey:@"searchtext"];
     [coder encodeObject:self.segmentIndex forKey:@"segmentIndex"];
     [super encodeRestorableStateWithCoder:coder];
+	NSLog(@"<<< Exiting encodeRestorableStateWithCoder(coder=%@)", coder);
 }
 - (void)close {
+	NSLog(@">>> Entering close()");
     [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+	NSLog(@"<<< Exiting close()");
 }
 
 #pragma mark - UIViewcontrollerRestoration
 
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder {
+	NSLog(@">>> Entering viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): searchVC.barText → %@", identifierComponents, coder, searchVC.barText);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): searchVC.segmentIndex → %@", identifierComponents, coder, searchVC.segmentIndex);
     PatientSearchViewController *searchVC = [[PatientSearchViewController alloc] initWithStyle:UITableViewStylePlain];
+	NSLog(@"<<< Exiting viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     searchVC.barText = [coder decodeObjectForKey:@"searchtext"];
     searchVC.segmentIndex = [coder decodeObjectForKey:@"segmentIndex"];
     return searchVC;
@@ -257,6 +303,7 @@
 #pragma mark 3DTouch
 
 - (UIViewController *)previewingContext:(id<UIViewControllerPreviewing>)previewingContext viewControllerForLocation:(CGPoint)location {
+	NSLog(@">>> Entering previewingContext(previewingContext=%@,location=%@)", previewingContext, location);
     NSIndexPath *indexPath = [self.tableView
                               indexPathForRowAtPoint:location];
 
@@ -268,11 +315,16 @@
 
         if (cell) {
             previewingContext.sourceRect = cell.frame;
+			NSLog(@"previewingContext(previewingContext=%@,location=%@): previewingContext.sourceRect → %@", previewingContext, location, previewingContext.sourceRect);
 
             PatientViewController *vc = [[PatientViewController alloc] initWithStyle:UITableViewStyleGrouped];
             vc.patient = patient;
+			NSLog(@"previewingContext(previewingContext=%@,location=%@): vc.patient → %@", previewingContext, location, vc.patient);
             PatientPeekNavigationController *navController = [[PatientPeekNavigationController alloc] initWithRootViewController:vc];
             navController.patient = patient;
+			NSLog(@"previewingContext(previewingContext=%@,location=%@): navController.patient → %@", previewingContext, location, navController.patient);
+			NSLog(@"previewingContext(previewingContext=%@,location=%@): navController.searchController → %@", previewingContext, location, navController.searchController);
+			NSLog(@"previewingContext(previewingContext=%@,location=%@): navController.restorationIdentifier → %@", previewingContext, location, navController.restorationIdentifier);
             navController.searchController = self;
             navController.restorationIdentifier = @"navController1";
 
@@ -280,6 +332,9 @@
         }
     }
 
+	NSLog(@"<<< Exiting previewingContext(previewingContext=%@,location=%@)", previewingContext, location);
+	NSLog(@">>> Entering previewingContext(previewingContext=%@,viewControllerToCommit=%@)", previewingContext, viewControllerToCommit);
+	NSLog(@"<<< Exiting previewingContext(previewingContext=%@,viewControllerToCommit=%@)", previewingContext, viewControllerToCommit);
     return nil;
 }
 - (void)previewingContext:(id<UIViewControllerPreviewing>)previewingContext commitViewController:(UIViewController *)viewControllerToCommit {

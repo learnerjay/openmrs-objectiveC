@@ -11,6 +11,8 @@
 
 @implementation MRSDateUtilities
 
+NSLog(@">>> Entering openMRSFormatStringWithDate(date=%@)", date);
+NSLog(@"<<< Exiting openMRSFormatStringWithDate(date=%@)", date);
 + (NSString *)openMRSFormatStringWithDate:(NSDate *)date
 {
     if ([MRSHelperFunctions isNull:date]) {
@@ -25,6 +27,7 @@
 }
 
 + (NSDate *)dateFromOpenMRSFormattedString:(NSString *) openmrsDate {
+	NSLog(@">>> Entering dateFromOpenMRSFormattedString(openmrsDate=%@)", openmrsDate);
     if ([MRSHelperFunctions isNull:openmrsDate]) {
         return nil;
     }
@@ -33,10 +36,12 @@
     //NSTimeZone *timeZone = [NSTimeZone timeZoneWithName:@"UTC"];
     //[formatter setTimeZone:timeZone];
     NSDate *date = [formatter dateFromString:openmrsDate];
+	NSLog(@"<<< Exiting dateFromOpenMRSFormattedString(openmrsDate=%@)", openmrsDate);
     return date;
 }
 
 + (NSString *)XFormformatStringwithDate:(NSDate *)date type:(NSString *)type {
+	NSLog(@">>> Entering XFormformatStringwithDate(date=%@,type=%@)", date, type);
     NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     if ([type isEqualToString:kXFormsDate]) {
@@ -49,10 +54,12 @@
     NSTimeZone *timeZone = [NSTimeZone timeZoneWithName:@"UTC"];
     [formatter setTimeZone:timeZone];
     NSString *stringFromDate = [formatter stringFromDate:date];
+	NSLog(@"<<< Exiting XFormformatStringwithDate(date=%@,type=%@)", date, type);
     return stringFromDate;
 }
 
 + (NSDate *)DatefromXFormsString:(NSString *)dateString type:(NSString *)type {
+	NSLog(@">>> Entering DatefromXFormsString(dateString=%@,type=%@)", dateString, type);
     NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     if ([type isEqualToString:kXFormsDate]) {
@@ -64,6 +71,7 @@
     }
     NSTimeZone *timeZone = [NSTimeZone timeZoneWithName:@"UTC"];
     [formatter setTimeZone:timeZone];
+	NSLog(@"<<< Exiting DatefromXFormsString(dateString=%@,type=%@)", dateString, type);
     return [formatter dateFromString:dateString];
 }
 

@@ -21,8 +21,15 @@
 @implementation XFormsParser
 
 + (XForms *)parseXFormsXML:(GDataXMLDocument *)doc withID:(NSString *)formID andName:(NSString *)name Patient:(MRSPatient *)patient {
+	NSLog(@">>> Entering parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@)", doc, formID, name, patient);
     XForms *form = [[XForms alloc] init];
     form.name = name;
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.name → %@", doc, formID, name, patient, form.name);
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.doc → %@", doc, formID, name, patient, form.doc);
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.XFormsID → %@", doc, formID, name, patient, form.XFormsID);
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.forms → %@", doc, formID, name, patient, form.forms);
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.groups → %@", doc, formID, name, patient, form.groups);
+	NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.isSupported → %@", doc, formID, name, patient, form.isSupported);
     form.doc = doc;
     form.XFormsID = formID;
     form.forms = [[NSMutableArray alloc] init];
@@ -36,6 +43,8 @@
     if ([formNode elementsForName:@"patient"].count > 0 && patient != nil) {
         NSLog(@"It's for patient!%@", patient.birthdateEstimated);
         form.isForPatient = YES;
+		NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.isForPatient → %@", doc, formID, name, patient, form.isForPatient);
+		NSLog(@"parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@): form.patient → %@", doc, formID, name, patient, form.patient);
         form.patient = patient;
         [XFormsParser fillFormDataTo:[formNode elementsForName:@"patient"][0] fromPatient:patient];
     }
@@ -45,10 +54,12 @@
     for (GDataXMLElement *group in [doc.rootElement elementsForName:@"xf:group"]) {
         [XFormsParser parseGroup:group toForm:form bindings:bindings instance:instance doc:doc];
     }
+	NSLog(@"<<< Exiting parseXFormsXML(doc=%@,formID=%@,name=%@,patient=%@)", doc, formID, name, patient);
     return form;
 }
 
 + (void)fillFormDataTo:(GDataXMLElement *)patientNode fromPatient:(MRSPatient *)patient {
+	NSLog(@">>> Entering fillFormDataTo(patientNode=%@,patient=%@)", patientNode, patient);
     NSDictionary *attributeDict = [Constants PATIENT_ATTRIBUTES];
     NSDictionary *attributeTypeDict = [Constants PATIENT_ATTRIBUTES_TYPES];
     GDataXMLNode *uuidNode = [GDataXMLNode attributeWithName:@"uuid" stringValue:patient.UUID];
@@ -69,6 +80,7 @@
         if ([[Constants PATIENT_ATTRIBUTES_TYPES][patientElement.name] isEqualToString:kXFormsString]) {
 
             patientElement.stringValue = value;
+			NSLog(@"fillFormDataTo(patientNode=%@,patient=%@): patientElement.stringValue → %@", patientNode, patient, patientElement.stringValue);
             if ([patientElement.name isEqualToString:@"patient.medical_record_number"]) {
                 NSString *display = value;
                 patientElement.stringValue = [display componentsSeparatedByString:@" "].firstObject;
@@ -88,9 +100,11 @@
             }
         }
     }
+	NSLog(@"<<< Exiting fillFormDataTo(patientNode=%@,patient=%@)", patientNode, patient);
 }
 
 + (void)parseGroup:(GDataXMLElement *)group toForm:(XForms *)form bindings:(NSArray *)bindings instance:(GDataXMLElement *)instance doc:(GDataXMLDocument *)doc {
+	NSLog(@">>> Entering parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@)", group, form, bindings, instance, doc);
     XLFormSectionDescriptor *section = [XLFormSectionDescriptor formSection];
     NSString *groupLabel = @"";
     
@@ -98,20 +112,25 @@
     if ([group elementsForName:@"xf:label"]) {
         groupLabel = [(GDataXMLElement *)([group elementsForName:@"xf:label"][0]) stringValue];
     }
+	NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): groupLabel → %@", group, form, bindings, instance, doc, groupLabel);
     if ([group elementsForName:@"xf:hint"]) {
         section.title = [(GDataXMLElement *)([group elementsForName:@"xf:hint"][0]) stringValue];
     }
     XLFormDescriptor *formDescriptor = [XLFormDescriptor formDescriptorWithTitle:groupLabel];
     NSMutableDictionary *groupDict = [[NSMutableDictionary alloc] init];
     BOOL isWizard = [[NSUserDefaults standardUserDefaults] boolForKey:@"isWizard"];
+	NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): isWizard → %@", group, form, bindings, instance, doc, isWizard);
     if (!isWizard) {
         [formDescriptor addFormSection:section];
         [form.forms addObject:formDescriptor];
         [form.groups addObject:groupDict];
     }
     int count = 0;
+	NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): count → %@", group, form, bindings, instance, doc, count);
     int old_count = 0;
+	NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): old_count → %@", group, form, bindings, instance, doc, old_count);
     BOOL inRepeat = NO;
+	NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): inRepeat → %@", group, form, bindings, instance, doc, inRepeat);
     for (GDataXMLElement *element in [group children]) {
         if (!form.isSupported) {
             break;
@@ -131,11 +150,13 @@
             for (NSString *key in groupDict) {
                 XFormElement *element = groupDict[key];
                 element.groupNode = group;
+				NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): element.groupNode → %@", group, form, bindings, instance, doc, element.groupNode);
                 [groupDict setObject:element forKey:key];
             }
             [formDescriptor addFormSection:section];
             section = [XLFormSectionDescriptor formSectionWithTitle:section.title];
         }
+		NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): section → %@", group, form, bindings, instance, doc, section);
         // handling group
         if ([element.localName isEqualToString:kXFormsGroup]) {
             [XFormsParser parseGroup:element toForm:form bindings:bindings instance:instance doc:doc];
@@ -147,9 +168,12 @@
                     XLFormRowDescriptor *rowInSection = section.formRows[0];
                     if ([rowInSection.tag isEqualToString:@"info"]) {
                         rowInSection = section.formRows[1];
+						NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): rowInSection → %@", group, form, bindings, instance, doc, rowInSection);
                     }
                     if (![section.title hasPrefix:rowInSection.title]) {
                         section.title = rowInSection.title;
+						NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): section.title → %@", group, form, bindings, instance, doc, section.title);
+						NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): rowInSection.title → %@", group, form, bindings, instance, doc, rowInSection.title);
                         rowInSection.title = @"";
                         
                         
@@ -172,6 +196,8 @@
                 formDescriptor = [XLFormDescriptor formDescriptorWithTitle:groupLabel];
                 section = [XLFormSectionDescriptor formSection];
             }
+			NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): groupDict → %@", group, form, bindings, instance, doc, groupDict);
+			NSLog(@"parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@): formDescriptor → %@", group, form, bindings, instance, doc, formDescriptor);
             if (count > old_count) {
                 inRepeat = YES;
             }
@@ -190,6 +216,7 @@
     if (count == old_count && inRepeat) {
         [form.forms addObject:formDescriptor];
         [form.groups addObject:groupDict];
+		NSLog(@"<<< Exiting parseGroup(group=%@,form=%@,bindings=%@,instance=%@,doc=%@)", group, form, bindings, instance, doc);
         /* Re-initializing */
         groupDict = [[NSMutableDictionary alloc] init];
         formDescriptor = [XLFormDescriptor formDescriptorWithTitle:groupLabel];
@@ -242,6 +269,7 @@
         }
     }
     [group setObject:formElement forKey:formElement.bindID];
+	NSLog(@"<<< Exiting parseRepeat(repeat=%@,count=%@,bindings=%@,instance=%@,section=%@,group=%@,form=%@,doc=%@)", repeat, count, bindings, instance, section, group, form, doc);
 }
 
 + (void)parseInput:(GDataXMLElement *)input count:(int)count bindings:(NSArray *)bindings instance:(GDataXMLElement* )instance Section:(XLFormSectionDescriptor *)section Group:(NSMutableDictionary *)group Document:(GDataXMLDocument *)doc xform:(XForms *)form {
@@ -395,9 +423,11 @@
         [group setObject:formElement forKey:formElement.bindID];
         [section addFormRow:row];
     }
+	NSLog(@"<<< Exiting parseInput(input=%@,count=%@,bindings=%@,instance=%@,section=%@,group=%@,doc=%@,form=%@)", input, count, bindings, instance, section, group, doc, form);
 }
 
 + (GDataXMLDocument *)InjecValues:(XForms *)form {
+	NSLog(@">>> Entering InjecValues(form=%@)", form);
     GDataXMLElement *model = [form.doc.rootElement elementsForName:@"xf:model"][0];
     GDataXMLElement *instance = [model elementsForName:@"xf:instance"][0];
 
@@ -406,6 +436,7 @@
         NSDictionary *elements = form.groups[i];
         int index = 0;
         BOOL added = NO;
+		NSLog(@"InjecValues(form=%@): added → %@", form, added);
         for (XLFormSectionDescriptor *section in formDescriptor.formSections) {
             for (XLFormRowDescriptor *row in section.formRows) {
                 if ([row.tag isEqualToString:@"add"] || [row.tag isEqualToString:@"delete"] || [row.tag isEqualToString:@"info"]) {
@@ -417,10 +448,12 @@
                     XFormElement *superElement;
                     for (NSString *key in elements) {
                         superElement = elements[key];
+						NSLog(@"InjecValues(form=%@): superElement → %@", form, superElement);
                     }
                     if (index && !added) {
                         [[superElement parentNodeFromDoc:form.doc] addChild:superElement.XMLnode];
                         superElement.XMLnode = [[superElement parentNodeFromDoc:form.doc] elementsForName:superElement.XMLnode.name][index];
+						NSLog(@"InjecValues(form=%@): superElement.XMLnode → %@", form, superElement.XMLnode);
                         // add a ui element for it as well for view.
                         [superElement.groupNode addChild:[superElement.groupNode elementsForName:kXFormsRepeat][0]];
                         NSLog(@"Added node: %@", [superElement.groupNode elementsForName:kXFormsRepeat][0]);
@@ -434,6 +467,7 @@
                             break;
                         } else if ([row.tag isEqualToString:[NSString stringWithFormat:@"%@~NEW", subelement.bindID]] && index) {
                             subelement.XMLnode = [superElement.XMLnode elementsForName:subelement.XMLnode.name][0];
+							NSLog(@"InjecValues(form=%@): subelement.XMLnode → %@", form, subelement.XMLnode);
                             GDataXMLNode *attrNode = [GDataXMLNode attributeWithName:@"new" stringValue:@"true()"];
                             [subelement.XMLnode addAttribute:attrNode];
                             [XFormsParser modifyElement:subelement Value:row.value];
@@ -450,19 +484,24 @@
         }
     }
     NSLog(@"%@", instance);
+	NSLog(@"<<< Exiting InjecValues(form=%@)", form);
     return nil;
 }
 
 + (void)modifyElement:(XFormElement *)element Value:(id)value {
+	NSLog(@">>> Entering modifyElement(element=%@,value=%@)", element, value);
     NSLog(@"ID: %@, xml node :%@, val: %@", element.bindID, element.XMLnode, value);
     if (element && value) {
         GDataXMLElement *elementNode = element.XMLnode;
         elementNode.stringValue = [XFormsParser stringFromValue:value Type:element.type];
+		NSLog(@"modifyElement(element=%@,value=%@): elementNode.stringValue → %@", element, value, elementNode.stringValue);
     }
     NSLog(@"ID: %@, xml node :%@", element.bindID, element.XMLnode);
+	NSLog(@"<<< Exiting modifyElement(element=%@,value=%@)", element, value);
 }
 
 + (id) getRowValueFromElement:(XFormElement *)formElement andValue:(NSString *) value {
+	NSLog(@">>> Entering getRowValueFromElement(formElement=%@,value=%@)", formElement, value);
     if ([formElement.type isEqualToString:kXFormsString] ||
         [formElement.type isEqualToString:kXFormsGPS]) {
         return value;
@@ -523,11 +562,14 @@
         return [XLFormOptionsObject formOptionsObjectWithValue:value displayText:@""];
     } else {
         formElement.type = kUnSupported;
+		NSLog(@"getRowValueFromElement(formElement=%@,value=%@): formElement.type → %@", formElement, value, formElement.type);
+	NSLog(@"<<< Exiting getRowValueFromElement(formElement=%@,value=%@)", formElement, value);
         return nil;
     }
 }
 
 + (NSString *)stringFromValue:(id)value Type:(NSString *)type {
+	NSLog(@">>> Entering stringFromValue(value=%@,type=%@)", value, type);
     if ([type isEqualToString:kXFormsString]||
         [type isEqualToString:kXFormsGPS]) {
         return value;
@@ -562,13 +604,16 @@
     } else {
         NSLog(@"Unsupported type");
         [NSException raise:@"Invalid foo value" format:@"foo of %@ is invalid", type];
+	NSLog(@"<<< Exiting stringFromValue(value=%@,type=%@)", value, type);
         return nil;
     }
 }
 
 + (void)addRedAssertres:(XLFormRowDescriptor *)row {
+	NSLog(@">>> Entering addRedAssertres(row=%@)", row);
     NSMutableAttributedString *requiredLabel = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"*%@", row.title]];
     [requiredLabel addAttribute:NSForegroundColorAttributeName value:[UIColor redColor] range:NSMakeRange(0, 1)];
     [row.cellConfig setObject:requiredLabel forKey:@"textLabel.attributedText"];
+	NSLog(@"<<< Exiting addRedAssertres(row=%@)", row);
 }
 @end

@@ -31,24 +31,33 @@
 @implementation XFormViewController
 
 - (instancetype)initWithForm:(XForms *)form WithIndex:(int)index {
+	NSLog(@">>> Entering initWithForm(form=%@,index=%@)", form, index);
     self = [super init];
     if (self) {
+		NSLog(@"initWithForm(form=%@,index=%@): self → %@", form, index, self);
+		NSLog(@"initWithForm(form=%@,index=%@): self.XForm → %@", form, index, self.XForm);
+		NSLog(@"initWithForm(form=%@,index=%@): self.index → %@", form, index, self.index);
         self.XForm = form;
         self.index = index;
         [self initView];
     }
+	NSLog(@"<<< Exiting initWithForm(form=%@,index=%@)", form, index);
     return self;
 }
 
 - (void)initView {
+	NSLog(@">>> Entering initView()");
     XLFormDescriptor *formDescriptor = self.XForm.forms[self.index];
     self.form = formDescriptor;
+	NSLog(@"initView(): self.form → %@", self.form);
     if ([self isRepeat]) {
         [self addButtons];
     }
+	NSLog(@"<<< Exiting initView()");
 }
 
 - (void)viewDidLoad {
+	NSLog(@">>> Entering viewDidLoad()");
     [super viewDidLoad];
     
     NSString *leftLabel = self.index > 0 ? NSLocalizedString(@"Previous", @"Label previous") : NSLocalizedString(@"Cancel", @"Cancel button label");
@@ -61,10 +70,12 @@
     
     UISwipeGestureRecognizer * swipeleft=[[UISwipeGestureRecognizer alloc]initWithTarget:self action:@selector(next:)];
     swipeleft.direction=UISwipeGestureRecognizerDirectionLeft;
+	NSLog(@"viewDidLoad(): swipeleft.direction → %@", swipeleft.direction);
     [self.view addGestureRecognizer:swipeleft];
     
     UISwipeGestureRecognizer * swiperight=[[UISwipeGestureRecognizer alloc]initWithTarget:self action:@selector(pervious:)];
     swiperight.direction=UISwipeGestureRecognizerDirectionRight;
+	NSLog(@"viewDidLoad(): swiperight.direction → %@", swiperight.direction);
     [self.view addGestureRecognizer:swiperight];
 
     if ([[NSUserDefaults standardUserDefaults] boolForKey:UDnewSession] &&
@@ -74,6 +85,7 @@
     }
     if ([self respondsToSelector:@selector(edgesForExtendedLayout)]) {
         self.edgesForExtendedLayout = UIRectEdgeNone;
+		NSLog(@"viewDidLoad(): self.edgesForExtendedLayout → %@", self.edgesForExtendedLayout);
         self.tableView.contentInset = UIEdgeInsetsMake(0., 0., CGRectGetHeight(self.tabBarController.tabBar.frame), 0);
     }
     
@@ -82,30 +94,41 @@
     // do it again the next page rows disappears!
     [self.tableView beginUpdates];
     [self.tableView endUpdates];
+	NSLog(@"<<< Exiting viewDidLoad()");
 }
 
 - (void)viewWillAppear:(BOOL)animated {
+	NSLog(@">>> Entering viewWillAppear(animated=%@)", animated);
     [super viewWillAppear:animated];
     [self.tableView reloadData];
     [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleLightContent];
+	NSLog(@"<<< Exiting viewWillAppear(animated=%@)", animated);
 }
 
 - (void)addTutorialView {
+	NSLog(@">>> Entering addTutorialView()");
     CGRect screenRect = [[UIScreen mainScreen] bounds];
     self.tutorialView = [[UIView alloc] initWithFrame:screenRect];
+	NSLog(@"addTutorialView(): self.tutorialView → %@", self.tutorialView);
     self.tutorialView.autoresizingMask = UIViewAutoresizingFlexibleHeight | UIViewAutoresizingFlexibleWidth;
     self.tutorialView.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.8];
     
     UILabel *swipeLabel = [[UILabel alloc] init];
     swipeLabel.text = NSLocalizedString(@"Swipe left or right to navigate", @"Message for user to swipe");
     swipeLabel.textColor = [UIColor whiteColor];
+	NSLog(@"addTutorialView(): swipeLabel.textColor → %@", swipeLabel.textColor);
+	NSLog(@"addTutorialView(): swipeLabel.font → %@", swipeLabel.font);
     swipeLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
     [swipeLabel sizeToFit];
     swipeLabel.translatesAutoresizingMaskIntoConstraints = NO;
+	NSLog(@"addTutorialView(): swipeLabel.translatesAutoresizingMaskIntoConstraints → %@", swipeLabel.translatesAutoresizingMaskIntoConstraints);
     [self.tutorialView addSubview:swipeLabel];
     
     UIImageView *imageView = [[UIImageView alloc] initWithFrame:self.tutorialView.bounds];
     imageView.image = [UIImage imageNamed:@"swipe-icon"];
+	NSLog(@"addTutorialView(): imageView.image → %@", imageView.image);
+	NSLog(@"addTutorialView(): imageView.contentMode → %@", imageView.contentMode);
+	NSLog(@"addTutorialView(): imageView.translatesAutoresizingMaskIntoConstraints → %@", imageView.translatesAutoresizingMaskIntoConstraints);
     imageView.contentMode = UIViewContentModeScaleAspectFill;
     imageView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.tutorialView addSubview:imageView];
@@ -146,12 +169,21 @@
     UITapGestureRecognizer *tab = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(removeTutorial)];
     [self.tutorialView addGestureRecognizer:tab];
     [self.navigationController.view addSubview:self.tutorialView];
+	NSLog(@"<<< Exiting addTutorialView()");
 }
 
 - (void)removeTutorial {
+	NSLog(@">>> Entering removeTutorial()");
     [self.tutorialView removeFromSuperview];
+	NSLog(@"<<< Exiting removeTutorial()");
 }
 
+NSLog(@">>> Entering tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
+NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
+NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
+NSLog(@"tableView(tableView=%@,section=%@): myLabel.font → %@", tableView, section, myLabel.font);
+NSLog(@"tableView(tableView=%@,section=%@): myLabel.text → %@", tableView, section, myLabel.text);
+NSLog(@"<<< Exiting tableView(tableView=%@,section=%@)", tableView, section);
 -(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     CGFloat temp = [super tableView:tableView heightForRowAtIndexPath:indexPath];
@@ -180,6 +212,7 @@
 }
 
 - (void)pervious:(id)sender {
+	NSLog(@">>> Entering pervious(sender=%@)", sender);
     if (self.index > 0) {
         [self.navigationController popViewControllerAnimated:YES];
     } else {
@@ -187,9 +220,11 @@
             [self.presentingViewController dismissViewControllerAnimated:YES completion:nil];
         }
     }
+	NSLog(@"<<< Exiting pervious(sender=%@)", sender);
 }
 
 - (void)next:(id)sender {
+NSLog(@">>> Entering next(sender=%@)", sender);
 
     if (self.index < (self.XForm.forms.count - 1)) {
         if ([self isValid]) {
@@ -214,9 +249,11 @@
             [self showValidationWarning];
         }
     }
+	NSLog(@"<<< Exiting next(sender=%@)", sender);
 }
 
 - (void)submitForm {
+	NSLog(@">>> Entering submitForm()");
     if (!self.form.disabled) {
         // Then it's read from disk so don't reinject it.
         [XFormsParser InjecValues:self.XForm];
@@ -226,6 +263,7 @@
     if ([[NSUserDefaults standardUserDefaults] boolForKey:UDisWizard]) {
         view = self.reviewForm.view;
     } else {
+		NSLog(@"submitForm(): view → %@", view);
         view = self.view;
     }
     [MBProgressExtension showBlockWithDetailTitle:NSLocalizedString(@"Please wait, Communicating with OpenMRS server", @"Label submitting xforms") inView:view];
@@ -249,15 +287,20 @@
 
         }
     }];
+	NSLog(@"<<< Exiting submitForm()");
 }
 
 - (void)dismissNew:(UIBarButtonItem *)sender {
+	NSLog(@">>> Entering dismissNew(sender=%@)", sender);
     [self.navigationController popViewControllerAnimated:YES];
+	NSLog(@"<<< Exiting dismissNew(sender=%@)", sender);
 }
 
 - (BOOL)isValid {
+	NSLog(@">>> Entering isValid()");
     NSArray * array = [self formValidationErrors];
     self.allNonValidFields = @"";
+	NSLog(@"isValid(): self.allNonValidFields → %@", self.allNonValidFields);
     for(id obj in array) {
         XLFormValidationStatus * validationStatus = [[obj userInfo] objectForKey:XLValidationStatusErrorKey];
         NSString *tag = validationStatus.rowDescriptor.tag;
@@ -270,19 +313,23 @@
             self.allNonValidFields = [self.allNonValidFields stringByAppendingString:[NSString stringWithFormat:@", %@", title]];
         }
     }
+	NSLog(@"<<< Exiting isValid()");
     return [self formValidationErrors].count == 0;
 }
 
 - (void)showValidationWarning {
+	NSLog(@">>> Entering showValidationWarning()");
     [[[UIAlertView alloc] initWithTitle:NSLocalizedString(@"Error", @"Warning label error")
                                 message:[NSString stringWithFormat:@"%@: %@", NSLocalizedString(@"Plese fill", @"Error message"), self.allNonValidFields]
                                delegate:nil
                       cancelButtonTitle:@"OK"
                       otherButtonTitles:nil]
      show];
+	NSLog(@"<<< Exiting showValidationWarning()");
 }
 
 - (BOOL)isRepeat {
+	NSLog(@">>> Entering isRepeat()");
     //Check if already repeat, so we don't repeat repeat.
     XLFormDescriptor *form = self.XForm.forms[self.index];
     for (XLFormSectionDescriptor *section in form.formSections) {
@@ -299,10 +346,12 @@
             return YES;
         }
     }
+	NSLog(@"<<< Exiting isRepeat()");
     return NO;
 }
 
 - (void)addButtons {
+	NSLog(@">>> Entering addButtons()");
     XLFormDescriptor *form = self.XForm.forms[self.index];
     XLFormSectionDescriptor *section = [XLFormSectionDescriptor formSection];
     [form addFormSection:section];
@@ -314,17 +363,22 @@
     
     row = [XLFormRowDescriptor formRowDescriptorWithTag:@"delete" rowType:XLFormRowDescriptorTypeButton title:NSLocalizedString(@"Remove", @"Label remove")];
     row.action.formSelector = @selector(removeSection:);
+	NSLog(@"addButtons(): row → %@", row);
     [row.cellConfig setObject:[UIColor colorWithRed:39/255.0 green:139/255.0 blue:146/255.0 alpha:1] forKey:@"textLabel.color"];
     [section addFormRow:row];
+	NSLog(@"<<< Exiting addButtons()");
 }
 
 - (void)addNewSection:(XLFormRowDescriptor *)sender {
+	NSLog(@">>> Entering addNewSection(sender=%@)", sender);
     XLFormDescriptor *form = self.XForm.forms[self.index];
     NSUInteger count = form.formSections.count;
+	NSLog(@"addNewSection(sender=%@): count → %@", sender, count);
     XLFormSectionDescriptor *section = form.formSections[0];
     XLFormSectionDescriptor *newSection = [XLFormSectionDescriptor formSectionWithTitle:section.title];
     if (section.footerTitle) {
         newSection.footerTitle = section.footerTitle;
+		NSLog(@"addNewSection(sender=%@): newSection.footerTitle → %@", sender, newSection.footerTitle);
     }
     NSDictionary *group = self.XForm.groups[self.index];
     
@@ -333,6 +387,7 @@
     NSString *type;
     for (NSString *key in group) {
         element = group[key];
+		NSLog(@"addNewSection(sender=%@): element → %@", sender, element);
     }
     
     for (XLFormRowDescriptor *row in section.formRows) {
@@ -340,7 +395,9 @@
         for (NSString *tag in element.subElements) {
             if ([tag isEqualToString:row.tag]) {
                 subElement = element.subElements[tag];
+				NSLog(@"addNewSection(sender=%@): subElement → %@", sender, subElement);
                 type = subElement.type;
+				NSLog(@"addNewSection(sender=%@): type → %@", sender, type);
             }
         }
         if ([row.tag isEqualToString:@"info"]) {
@@ -365,35 +422,45 @@
             }
         if (subElement.defaultValue) {
             newRow.value = subElement.defaultValue;
+			NSLog(@"addNewSection(sender=%@): newRow.value → %@", sender, newRow.value);
         }
         if (row.selectorOptions) {
             newRow.selectorOptions = row.selectorOptions;
+			NSLog(@"addNewSection(sender=%@): newRow.selectorOptions → %@", sender, newRow.selectorOptions);
         }
         if (row.hidden) {
             newRow.hidden = row.hidden;
+			NSLog(@"addNewSection(sender=%@): newRow.hidden → %@", sender, newRow.hidden);
         }
         if (row.disabled) {
             newRow.disabled = row.disabled;
+			NSLog(@"addNewSection(sender=%@): newRow.disabled → %@", sender, newRow.disabled);
         }
         if (row.required) {
             newRow.required = row.required;
+			NSLog(@"addNewSection(sender=%@): newRow.required → %@", sender, newRow.required);
         }
         [newSection addFormRow:newRow];
     }
     [form addFormSection:newSection atIndex:count-1];
     [self deselectFormRow:sender];
+	NSLog(@"<<< Exiting addNewSection(sender=%@)", sender);
 }
 
 - (void)removeSection:(XLFormRowDescriptor *)sender {
+	NSLog(@">>> Entering removeSection(sender=%@)", sender);
     XLFormDescriptor *form = self.XForm.forms[self.index];
     NSUInteger count = form.formSections.count;
+	NSLog(@"removeSection(sender=%@): count → %@", sender, count);
     if (count > 2) {
         [form removeFormSectionAtIndex:count-2];
     }
     [self deselectFormRow:sender];
+	NSLog(@"<<< Exiting removeSection(sender=%@)", sender);
 }
 
 - (void)alertView:(UIAlertView *)alertView didDismissWithButtonIndex:(NSInteger)buttonIndex {
+	NSLog(@">>> Entering alertView(alertView=%@,buttonIndex=%@)", alertView, buttonIndex);
     if (buttonIndex == 1) {
         if (self.XForm.loadedLocaly) {
             [[XFormsStore sharedStore] saveFilledForm:self.XForm];
@@ -406,5 +473,6 @@
         [[XFormsStore sharedStore] saveFilledForm:self.XForm];
     }
     [self.navigationController.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+	NSLog(@"<<< Exiting alertView(alertView=%@,buttonIndex=%@)", alertView, buttonIndex);
 }
 @end
