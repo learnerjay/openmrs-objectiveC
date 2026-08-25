@@ -149,6 +149,8 @@ See the header file Security/SecItem.h for more details.
     return self;
 }
 
+NSLog(@">>> Entering dealloc()");
+NSLog(@"<<< Exiting dealloc()");
 - (void)dealloc
 {
     [keychainItemData release];
@@ -156,6 +158,8 @@ See the header file Security/SecItem.h for more details.
     [super dealloc];
 }
 
+NSLog(@">>> Entering setObject(inObject=%@,key=%@)", inObject, key);
+NSLog(@"<<< Exiting setObject(inObject=%@,key=%@)", inObject, key);
 - (void)setObject:(id)inObject forKey:(id)key
 {
     if (inObject == nil) return;
@@ -166,15 +170,20 @@ See the header file Security/SecItem.h for more details.
     }
 }
 
+NSLog(@">>> Entering objectForKey(key=%@)", key);
 - (id)objectForKey:(id)key
 {
     return [keychainItemData objectForKey:key];
 }
 
+NSLog(@">>> Entering resetKeychainItem()");
+NSLog(@"resetKeychainItem(): self.keychainItemData → %@", self.keychainItemData);
+NSLog(@"<<< Exiting resetKeychainItem()");
 - (void)resetKeychainItem
 {
     OSStatus junk = noErr;
     if (!keychainItemData) {
+		NSLog(@"resetKeychainItem(): junk → %@", junk);
         self.keychainItemData = [[NSMutableDictionary alloc] init];
     } else if (keychainItemData) {
         NSMutableDictionary *tempDictionary = [self dictionaryToSecItemFormat:keychainItemData];
@@ -189,6 +198,8 @@ See the header file Security/SecItem.h for more details.
     [keychainItemData setObject:@"" forKey:(id)kSecValueData];
 }
 
+NSLog(@">>> Entering dictionaryToSecItemFormat(dictionaryToConvert=%@)", dictionaryToConvert);
+NSLog(@"<<< Exiting dictionaryToSecItemFormat(dictionaryToConvert=%@)", dictionaryToConvert);
 - (NSMutableDictionary *)dictionaryToSecItemFormat:(NSDictionary *)dictionaryToConvert
 {
     // The assumption is that this method will be called with a properly populated dictionary
@@ -204,6 +215,8 @@ See the header file Security/SecItem.h for more details.
     return returnDictionary;
 }
 
+NSLog(@">>> Entering secItemFormatToDictionary(dictionaryToConvert=%@)", dictionaryToConvert);
+NSLog(@"<<< Exiting secItemFormatToDictionary(dictionaryToConvert=%@)", dictionaryToConvert);
 - (NSMutableDictionary *)secItemFormatToDictionary:(NSDictionary *)dictionaryToConvert
 {
     // The assumption is that this method will be called with a properly populated dictionary
@@ -230,6 +243,8 @@ See the header file Security/SecItem.h for more details.
     return returnDictionary;
 }
 
+NSLog(@">>> Entering writeToKeychain()");
+NSLog(@"<<< Exiting writeToKeychain()");
 - (void)writeToKeychain
 {
     NSDictionary *attributes = NULL;
@@ -238,6 +253,7 @@ See the header file Security/SecItem.h for more details.
     if (SecItemCopyMatching((CFDictionaryRef)genericPasswordQuery, (CFTypeRef *)&attributes) == noErr) {
         // First we need the attributes from the Keychain.
         updateItem = [NSMutableDictionary dictionaryWithDictionary:attributes];
+		NSLog(@"writeToKeychain(): updateItem → %@", updateItem);
         // Second we need to add the appropriate search key/values.
         [updateItem setObject:[genericPasswordQuery objectForKey:(id)kSecClass] forKey:(id)kSecClass];
         // Lastly, we need to set up the updated attribute list being careful to remove the class.
@@ -259,6 +275,7 @@ See the header file Security/SecItem.h for more details.
 #endif
         // An implicit assumption is that you can only update a single item at a time.
         result = SecItemUpdate((CFDictionaryRef)updateItem, (CFDictionaryRef)tempCheck);
+		NSLog(@"writeToKeychain(): result → %@", result);
         NSAssert( result == noErr, @"Couldn't update the Keychain Item." );
     } else {
         // No previous item found; add the new one.

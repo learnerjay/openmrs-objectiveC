@@ -18,19 +18,28 @@
 @implementation PatientEncounterListView
 
 - (id)initWithStyle:(UITableViewStyle)style {
+	NSLog(@">>> Entering initWithStyle(style=%@)", style);
     self = [super initWithStyle:style];
     if (self) {
+		NSLog(@"initWithStyle(style=%@): self → %@", style, self);
         self.tabBarItem.title = NSLocalizedString(@"Encounters", "Label encounters");
         self.tabBarItem.image = [UIImage imageNamed:@"vitals_icon"];
     }
+	NSLog(@"<<< Exiting initWithStyle(style=%@)", style);
     return self;
 }
 
+NSLog(@">>> Entering setEncounters(encounters=%@)", encounters);
+NSLog(@"<<< Exiting setEncounters(encounters=%@)", encounters);
 - (void)setEncounters:(NSArray *)encounters
 {
     _encounters = encounters;
+	NSLog(@"setEncounters(encounters=%@): _encounters → %@", encounters, _encounters);
     [self.tableView reloadData];
 }
+NSLog(@">>> Entering viewDidLoad()");
+NSLog(@"viewDidLoad(): self.restorationClass → %@", self.restorationClass);
+NSLog(@"<<< Exiting viewDidLoad()");
 - (void)viewDidLoad
 {
     [super viewDidLoad];
@@ -47,32 +56,44 @@
 }
 
 - (void)close {
+	NSLog(@">>> Entering close()");
     UINavigationController *parentNav = self.tabBarController.viewControllers[0];
     PatientViewController *patientVC = parentNav.viewControllers[0];
     [patientVC.refreshingTimer invalidate];
     [self.tabBarController.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+	NSLog(@"<<< Exiting close()");
 }
 
 - (void)viewDidAppear:(BOOL)animated {
+	NSLog(@">>> Entering viewDidAppear(animated=%@)", animated);
     [super viewWillAppear:animated];
 
     UINavigationController *parentNav = self.tabBarController.viewControllers[0];
     PatientViewController *patientVC = parentNav.viewControllers[0];
     patientVC.encoutersEdited = YES;
+	NSLog(@"viewDidAppear(animated=%@): patientVC.encoutersEdited → %@", animated, patientVC.encoutersEdited);
     [patientVC updateWithDetailedInfo];
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting viewDidAppear(animated=%@)", animated);
 }
 
 - (void)updateFontSize {
+	NSLog(@">>> Entering updateFontSize()");
     [MRSHelperFunctions updateTableViewForDynamicTypeSize:self.tableView];
+	NSLog(@"<<< Exiting updateFontSize()");
 }
 
+NSLog(@">>> Entering numberOfSectionsInTableView(tableView=%@)", tableView);
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
     return 1;
 }
+NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
+NSLog(@"tableView(tableView=%@,section=%@): backgroundLabel.textAlignment → %@", tableView, section, backgroundLabel.textAlignment);
+NSLog(@"<<< Exiting tableView(tableView=%@,section=%@)", tableView, section);
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
+	NSLog(@">>> Entering tableView(tableView=%@,section=%@)", tableView, section);
     if (self.encounters.count == 0) {
         UILabel *backgroundLabel = [[UILabel alloc] init];
         backgroundLabel.textAlignment = NSTextAlignmentCenter;
@@ -81,6 +102,7 @@
     } else {
         self.tableView.backgroundView = nil;
     }
+	NSLog(@"<<< Exiting tableView(tableView=%@,section=%@)", tableView, section);
     return self.encounters.count;
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -95,6 +117,9 @@
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     return cell;
 }
+NSLog(@">>> Entering tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
+NSLog(@"tableView(tableView=%@,indexPath=%@): vc.encounter → %@", tableView, indexPath, vc.encounter);
+NSLog(@"<<< Exiting tableView(tableView=%@,indexPath=%@)", tableView, indexPath);
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     MRSEncounter *encounter = self.encounters[indexPath.row];
@@ -115,18 +140,26 @@
 }
 
 - (void)dismissNew:(id)sender {
+	NSLog(@">>> Entering dismissNew(sender=%@)", sender);
     [self.navigationController popViewControllerAnimated:YES];
+	NSLog(@"<<< Exiting dismissNew(sender=%@)", sender);
 }
 
 - (void)encodeRestorableStateWithCoder:(NSCoder *)coder {
+	NSLog(@">>> Entering encodeRestorableStateWithCoder(coder=%@)", coder);
     [coder encodeObject:self.encounters forKey:@"encounters"];
     [super encodeRestorableStateWithCoder:coder];
+	NSLog(@"<<< Exiting encodeRestorableStateWithCoder(coder=%@)", coder);
 }
 
 #pragma mark - UIViewRestoartion
 
 + (UIViewController *)viewControllerWithRestorationIdentifierPath:(NSArray *)identifierComponents coder:(NSCoder *)coder {
+	NSLog(@">>> Entering viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): encounterVC.restorationIdentifier → %@", identifierComponents, coder, encounterVC.restorationIdentifier);
+	NSLog(@"viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@): encounterVC.encounters → %@", identifierComponents, coder, encounterVC.encounters);
     PatientEncounterListView *encounterVC = [[PatientEncounterListView alloc] initWithStyle:UITableViewStyleGrouped];
+	NSLog(@"<<< Exiting viewControllerWithRestorationIdentifierPath(identifierComponents=%@,coder=%@)", identifierComponents, coder);
     encounterVC.restorationIdentifier = [identifierComponents lastObject];
     encounterVC.encounters = [coder decodeObjectForKey:@"encounters"];
     return encounterVC;

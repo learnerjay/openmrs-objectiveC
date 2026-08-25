@@ -35,6 +35,7 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
 
     @IBAction func useDemoServer(sender: UIButton) {
+		print(">>> Entering useDemoServer(sender=\(sender))")
         self.hostField.text = "http://demo.openmrs.org/openmrs"
         self.updateHost(self.hostField)
 
@@ -43,27 +44,35 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
         self.passwordField.text = "Admin123"
         self.updatePassword(self.passwordField)
+		print("<<< Exiting useDemoServer(sender=\(sender))")
     }
 
     override func viewDidLoad() {
+		print(">>> Entering viewDidLoad()")
         super.viewDidLoad()
         UIApplication.sharedApplication().statusBarStyle = .Default
 
         tableView.reloadData()
         tableView.layoutIfNeeded()
         self.hostField.becomeFirstResponder()
+		print("<<< Exiting viewDidLoad()")
     }
 
     func numberOfSectionsInTableView(tableView: UITableView) -> Int {
+		print(">>> Entering numberOfSectionsInTableView(tableView=\(tableView))")
         return 2
     }
     func tableView(tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		print(">>> Entering tableView(tableView=\(tableView),section=\(section))")
         if section == 0
         {
             return 3
         }
         else
         {
+			print(">>> Entering tableView(tableView=\(tableView),indexPath=\(indexPath))")
+			print("<<< Exiting tableView(tableView=\(tableView),section=\(section))")
+			print("<<< Exiting tableView(tableView=\(tableView),indexPath=\(indexPath))")
             return 1
         }
     }
@@ -108,6 +117,7 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
     func login()
     {
+		print(">>> Entering login()")
         if host == nil || host == "" || username == nil || username == "" || password == nil || password == ""
         {
             let alert = UIAlertController(title: NSLocalizedString("Error", comment: "Warning label error"), message: "One or more fields are empty. All are required.", preferredStyle: .Alert)
@@ -116,6 +126,7 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
             self.showViewController(alert, sender: nil)
 
+		print("login(): alert → \(alert)")
             return
         }
 
@@ -149,6 +160,7 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
                 }
             }
         }
+		print("<<< Exiting login()")
     }
 
 //    - (void)updateKeychainWithHost:(NSString *)host username:(NSString *)username password:(NSString *)password
@@ -161,16 +173,20 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
     func updateKeychainItemWithHost(host: String, username: String, password: String)
     {
+		print(">>> Entering updateKeychainItemWithHost(host=\(host),username=\(username),password=<redacted>)")
         let wrapper = KeychainItemWrapper.init(identifier: "OpenMRS-iOS", accessGroup: nil)
         wrapper.setObject(host, forKey: kSecAttrService)
         wrapper.setObject(username, forKey: kSecAttrAccount)
         wrapper.setObject(password, forKey: kSecValueData)
+		print("updateKeychainItemWithHost(host=\(host),username=\(username),password=<redacted>): wrapper → \(wrapper)")
     }
 
 
     func addProtocolToHost(hostString: String) -> String {
+		print(">>> Entering addProtocolToHost(hostString=\(hostString))")
         if !hostString.hasPrefix("htt") // Account for both http and https. Not perfect, but it works
         {
+		print("<<< Exiting addProtocolToHost(hostString=\(hostString))")
             return "http://".stringByAppendingString(hostString)
         }
 
@@ -192,18 +208,25 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
 
     func updateUsername(sender: UITextField!)
     {
+		print(">>> Entering updateUsername(sender=\(sender))")
+		print("updateUsername(sender=\(sender)): username → \(username)")
         username = sender.text
     }
     func updatePassword(sender: UITextField!)
     {
+		print(">>> Entering updatePassword(sender=\(sender))")
+		print("updatePassword(sender=\(sender)): password → <redacted>")
         password = sender.text
     }
     func updateHost(sender: UITextField!)
     {
+		print(">>> Entering updateHost(sender=\(sender))")
+		print("updateHost(sender=\(sender)): host → \(host)")
         host = sender.text
     }
 
     func textFieldShouldReturn(textField: UITextField) -> Bool {
+		print(">>> Entering textFieldShouldReturn(textField=\(textField))")
         if textField == hostField
         {
             usernameField.becomeFirstResponder()
@@ -216,16 +239,19 @@ class LoginViewController : UIViewController, UITableViewDelegate, UITableViewDa
         {
             login()
         }
+		print("<<< Exiting textFieldShouldReturn(textField=\(textField))")
         return false
     }
 
     override func supportedInterfaceOrientations() -> UIInterfaceOrientationMask {
+		print(">>> Entering supportedInterfaceOrientations()")
         if UIDevice.currentDevice().userInterfaceIdiom == .Pad
         {
             return .All
         }
         else
         {
+			print("<<< Exiting supportedInterfaceOrientations()")
             return .Portrait
         }
     }

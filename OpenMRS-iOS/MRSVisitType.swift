@@ -22,6 +22,7 @@ class MRSVisitType : NSObject, NSCoding
     }
 
     func encodeWithCoder(aCoder: NSCoder) {
+		print(">>> Entering encodeWithCoder(aCoder=\(aCoder))")
         [aCoder.encodeObject(self.uuid, forKey: "uuid")]
         [aCoder.encodeObject(self.display, forKey: "display")]
     }
